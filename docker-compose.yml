@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  code-analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-4000}:4000"  # HTTP port
+      - "${WS_PORT:-4001}:4001"  # WebSocket port
+    volumes:
+      - temp-data:/app/temp
+      - ./logs:/app/logs
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  temp-data:
+    driver: local 

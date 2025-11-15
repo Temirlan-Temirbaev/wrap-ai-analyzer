@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Code Analyzer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="nav">
+    <a href="/">Home</a>
+    <a href="/api-docs.html">API Documentation</a>
+  </div>
+
+  <h1>AI Code Analyzer</h1>
+  <p>Enter a public GitHub repository URL to analyze its code.</p>
+  
+  <div class="form-group">
+    <label for="github-url">GitHub Repository URL:</label>
+    <input type="text" id="github-url" placeholder="https://github.com/username/repository" />
+  </div>
+  
+  <div class="analysis-options">
+    <h3>Analysis Options</h3>
+    <div class="option-tabs">
+      <button class="tab-btn active" id="standard-tab">Standard Analysis</button>
+      <button class="tab-btn" id="custom-tab">Custom Expectations</button>
+    </div>
+    
+    <div class="tab-content" id="standard-content">
+      <p>Standard analysis performs a comprehensive 8-step analysis of the codebase.</p>
+    </div>
+    
+    <div class="tab-content" id="custom-content" style="display: none;">
+      <p>Upload a DOCX file containing your custom expectations for the codebase analysis.</p>
+      <div class="form-group">
+        <label for="expectations-doc">Expectations Document (DOCX):</label>
+        <input type="file" id="expectations-doc" accept=".docx" />
+        <p class="help-text">The document should contain criteria for evaluating the codebase.</p>
+      </div>
+    </div>
+  </div>
+  
+  <button id="analyze-btn">Analyze Repository</button>
+  
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <span>Analyzing repository... This may take a few minutes.</span>
+  </div>
+  
+  <div class="progress-container" id="progress-container">
+    <h3>Analysis Progress</h3>
+    <div class="progress-steps" id="progress-steps"></div>
+  </div>
+  
+  <div class="result" id="result"></div>
+  
+  <div class="connection-status" id="connection-status">Disconnected</div>
+  
+  <footer>
+    <p>AI Code Analyzer uses OpenAI to perform a comprehensive analysis of your codebase.</p>
+    <p>For programmatic access, check out our <a href="/api-docs.html">API Documentation</a>.</p>
+  </footer>
+  
+  <script src="script.js"></script>
+</body>
+</html> 

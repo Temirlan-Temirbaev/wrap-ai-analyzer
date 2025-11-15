@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Analyzer API Documentation</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 20px;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    h2 {
+      color: #3498db;
+      margin-top: 30px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+    h3 {
+      color: #2980b9;
+      margin-top: 25px;
+    }
+    code {
+      background-color: #f8f8f8;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      font-family: Consolas, Monaco, 'Andale Mono', monospace;
+      padding: 2px 4px;
+      font-size: 90%;
+    }
+    pre {
+      background-color: #f8f8f8;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      padding: 15px;
+      overflow-x: auto;
+      line-height: 1.4;
+    }
+    pre code {
+      border: none;
+      padding: 0;
+      background-color: transparent;
+    }
+    .endpoint {
+      background-color: #e8f4fc;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+    .method {
+      font-weight: bold;
+      color: #2980b9;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+    .note {
+      background-color: #fff8dc;
+      padding: 10px;
+      border-left: 4px solid #ffeb3b;
+      margin: 15px 0;
+    }
+    .warning {
+      background-color: #ffebee;
+      padding: 10px;
+      border-left: 4px solid #f44336;
+      margin: 15px 0;
+    }
+    .success {
+      background-color: #e8f5e9;
+      padding: 10px;
+      border-left: 4px solid #4caf50;
+      margin: 15px 0;
+    }
+    .nav {
+      position: sticky;
+      top: 0;
+      background: white;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 20px;
+    }
+    .nav ul {
+      display: flex;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      gap: 20px;
+    }
+    .nav a {
+      text-decoration: none;
+      color: #3498db;
+      font-weight: 500;
+    }
+    .nav a:hover {
+      color: #2c3e50;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Code Analyzer API Documentation</h1>
+    <p>Version 1.0</p>
+  </header>
+
+  <nav class="nav">
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#authentication">Authentication</a></li>
+      <li><a href="#websocket">WebSocket API</a></li>
+      <li><a href="#messages">Message Types</a></li>
+      <li><a href="#examples">Examples</a></li>
+    </ul>
+  </nav>
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>
+      The Code Analyzer API provides real-time code analysis for GitHub repositories. 
+      It uses WebSocket for bidirectional communication, allowing for real-time updates 
+      during the analysis process.
+    </p>
+    <div class="note">
+      <strong>Note:</strong> All API interactions require authentication with a valid token.
+    </div>
+  </section>
+
+  <section id="authentication">
+    <h2>Authentication</h2>
+    <p>
+      Authentication is required for all WebSocket interactions. The authentication flow is as follows:
+    </p>
+    <ol>
+      <li>Connect to the WebSocket endpoint</li>
+      <li>Send an authentication message with your token</li>
+      <li>Wait for the 'authenticated' response before sending other messages</li>
+    </ol>
+
+    <h3>Authentication Message</h3>
+    <pre><code>{
+  "type": "authenticate",
+  "auth_token": "your-auth-token"
+}</code></pre>
+
+    <h3>Authentication Response</h3>
+    <pre><code>{
+  "type": "authenticated",
+  "role": "admin" // or "organizer"
+}</code></pre>
+
+    <div class="warning">
+      <strong>Important:</strong> If authentication fails, you will receive an error message and the connection may be closed.
+    </div>
+  </section>
+
+  <section id="websocket">
+    <h2>WebSocket API</h2>
+    
+    <h3>Connection Details</h3>
+    <div class="endpoint">
+      <span class="method">WebSocket:</span> <code>ws://localhost:4001</code> (Development)
+    </div>
+    <div class="endpoint">
+      <span class="method">WebSocket:</span> <code>wss://your-domain.com:4001</code> (Production)
+    </div>
+    
+    <p>
+      The WebSocket API enables real-time communication between the client and server. 
+      It is used for repository analysis and receiving progress updates.
+    </p>
+    
+    <h3>Connection Lifecycle</h3>
+    <ol>
+      <li>Client connects to the WebSocket endpoint</li>
+      <li>Server sends a connection confirmation with a unique connection ID</li>
+      <li>Client authenticates with an auth token</li>
+      <li>Server validates the token and responds with the user's role</li>
+      <li>Client can now send analysis requests</li>
+      <li>Server sends status updates as the analysis progresses</li>
+      <li>Server sends the final result or an error message</li>
+    </ol>
+  </section>
+
+  <section id="messages">
+    <h2>Message Types</h2>
+    
+    <h3>Client to Server Messages</h3>
+    
+    <h4>1. Authentication</h4>
+    <pre><code>{
+  "type": "authenticate",
+  "auth_token": "your-auth-token"
+}</code></pre>
+    
+    <h4>2. Repository Analysis Request</h4>
+    <pre><code>{
+  "type": "analyze",
+  "github_url": "https://github.com/username/repository",
+  "auth_token": "your-auth-token"
+}</code></pre>
+    
+    <h3>Server to Client Messages</h3>
+    
+    <h4>1. Connection Confirmation</h4>
+    <pre><code>{
+  "type": "connection",
+  "id": "unique-connection-id"
+}</code></pre>
+    
+    <h4>2. Authentication Response</h4>
+    <pre><code>{
+  "type": "authenticated",
+  "role": "admin" // or "organizer"
+}</code></pre>
+    
+    <h4>3. Status Updates</h4>
+    <pre><code>{
+  "type": "status",
+  "status": "progress", // "started", "progress", or "finished"
+  "step": "step_name",
+  "message": "Human-readable status message"
+}</code></pre>
+    
+    <p>Common steps include:</p>
+    <table>
+      <tr>
+        <th>Step</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td>repository_check</td>
+        <td>Checking if the repository exists and is accessible</td>
+      </tr>
+      <tr>
+        <td>cloning</td>
+        <td>Cloning the repository</td>
+      </tr>
+      <tr>
+        <td>step_started</td>
+        <td>Starting a specific analysis step</td>
+      </tr>
+      <tr>
+        <td>step_completed</td>
+        <td>Completed a specific analysis step</td>
+      </tr>
+      <tr>
+        <td>generating_report</td>
+        <td>Generating the final report</td>
+      </tr>
+    </table>
+    
+    <h4>4. Analysis Result</h4>
+    <pre><code>{
+  "type": "result",
+  "status": "completed",
+  "success": true,
+  "repository": "https://github.com/username/repository",
+  "report": "Markdown formatted report",
+  "detailed_results": {
+    // Detailed analysis results
+  }
+}</code></pre>
+    
+    <h4>5. Error</h4>
+    <pre><code>{
+  "type": "error",
+  "error": "Error message",
+  "message": "Additional details",
+  "stack": "Stack trace (in development mode)"
+}</code></pre>
+  </section>
+
+  <section id="examples">
+    <h2>Examples</h2>
+    
+    <h3>Example Flow</h3>
+    <p>Here's a typical flow of WebSocket communication:</p>
+    
+    <h4>1. Connect and Authenticate</h4>
+    <pre><code>// Client connects to WebSocket
+const socket = new WebSocket('ws://localhost:4001');
+
+// Server sends connection confirmation
+// {"type":"connection","id":"123e4567-e89b-12d3-a456-426614174000"}
+
+// Client sends authentication
+socket.send(JSON.stringify({
+  type: 'authenticate',
+  auth_token: 'your-auth-token'
+}));
+
+// Server validates and responds
+// {"type":"authenticated","role":"admin"}</code></pre>
+    
+    <h4>2. Send Analysis Request</h4>
+    <pre><code>// Client sends repository analysis request
+socket.send(JSON.stringify({
+  type: 'analyze',
+  github_url: 'https://github.com/username/repository',
+  auth_token: 'your-auth-token'
+}));</code></pre>
+    
+    <h4>3. Receive Status Updates</h4>
+    <pre><code>// Server sends status updates
+// {"type":"status","status":"started","message":"Starting analysis..."}
+// {"type":"status","status":"progress","step":"repository_check","message":"Checking repository access..."}
+// {"type":"status","status":"progress","step":"repository_check","message":"Repository is accessible"}
+// {"type":"status","status":"progress","step":"cloning","message":"Cloning repository..."}
+// {"type":"status","status":"progress","step":"cloned","message":"Repository cloned successfully"}
+// ...</code></pre>
+    
+    <h4>4. Receive Final Result</h4>
+    <pre><code>// Server sends final result
+// {"type":"result","status":"completed","success":true,"repository":"https://github.com/username/repository","report":"# Analysis Report\n\n## Overview\n...","detailed_results":{...}}</code></pre>
+  </section>
+
+  <section>
+    <h2>Error Handling</h2>
+    <p>
+      The WebSocket connection includes automatic reconnection logic:
+    </p>
+    <ul>
+      <li>If the connection is lost, the client will attempt to reconnect</li>
+      <li>Reconnection attempts use exponential backoff (1s, 2s, 4s, 8s, etc.)</li>
+      <li>Maximum of 5 reconnection attempts</li>
+    </ul>
+    
+    <div class="warning">
+      <strong>Common Errors:</strong>
+      <ul>
+        <li>Authentication failure: Invalid or expired token</li>
+        <li>Repository not found: The GitHub URL is incorrect or the repository is private</li>
+        <li>Analysis timeout: The repository is too large or complex</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Security Considerations</h2>
+    <p>
+      When using the API, keep these security considerations in mind:
+    </p>
+    <ul>
+      <li>Always use HTTPS/WSS in production environments</li>
+      <li>Authentication tokens should be transmitted securely</li>
+      <li>Tokens are validated for each analysis request</li>
+      <li>Role-based access control limits functionality based on user role</li>
+    </ul>
+  </section>
+
+  <footer style="margin-top: 50px; text-align: center; color: #7f8c8d; font-size: 0.9em;">
+    <p>Code Analyzer API Documentation &copy; 2025</p>
+  </footer>
+</body>
+</html> 
